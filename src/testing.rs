@@ -7,23 +7,26 @@ pub fn create() -> Application {
 }
 
 pub fn configure() -> ApplicationBuilder {
-    crate::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([
-            ("APP_ENV", "testing"),
-            ("APP_DEBUG", "true"),
-            ("BCRYPT_ROUNDS", "4"),
-            ("BROADCAST_CONNECTION", "discard"),
-            ("CACHE_STORE", "memory"),
-            ("FEATURE_STORE", "memory"),
-            ("INERTIA_SSR", "false"),
-            ("MAIL_MAILER", "log"),
-            ("OTEL_SDK_DISABLED", "true"),
-            ("QUEUE_CONNECTION", "sync"),
-            ("SEARCH_ENGINE", "database"),
-            ("SESSION_DRIVER", "memory"),
-            ("SMS_SENDER", "log"),
-            ("WORKFLOW_STORE", "memory"),
-        ])
-        .refresh_database()
+    let builder = crate::configure().for_testing(env!("CARGO_MANIFEST_DIR")).with_envs([
+        ("APP_ENV", "testing"),
+        ("APP_DEBUG", "true"),
+        ("BCRYPT_ROUNDS", "4"),
+        ("BROADCAST_CONNECTION", "discard"),
+        ("CACHE_STORE", "memory"),
+        ("FEATURE_STORE", "memory"),
+        ("INERTIA_SSR", "false"),
+        ("MAIL_MAILER", "log"),
+        ("OTEL_SDK_DISABLED", "true"),
+        ("QUEUE_CONNECTION", "sync"),
+        ("SEARCH_ENGINE", "database"),
+        ("SESSION_DRIVER", "memory"),
+        ("SMS_SENDER", "log"),
+        ("WORKFLOW_STORE", "memory"),
+    ]);
+
+    // sqlx's SQLite `to_url_lossy` can't parse Windows absolute paths, and `refresh_database` calls it.
+    #[cfg(not(windows))]
+    let builder = builder.refresh_database();
+
+    builder
 }
